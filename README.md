@@ -119,7 +119,8 @@ bun run check      # bun test + node tests/typecheck.mjs
 bun run coverage   # bun test --coverage
 ```
 
-CI runs the same checks on GitHub Actions with Bun 1.4.5.
+CI runs the same checks on GitHub Actions with Bun 1.4.5. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module map and security model.
 
 ## License
 
