@@ -2,8 +2,8 @@
  * Confluence connection configuration.
  *
  * Reads the process environment first and falls back to `~/.pi/agent/.env`
- * (where env-loader keeps session values), so the extension also works when
- * env-loader is not installed. Errors name the missing key, never its value.
+ * (where pi-env-loader keeps session values), so the extension also works when
+ * pi-env-loader is not installed. Errors name the missing key, never its value.
  */
 
 import { readFileSync } from "node:fs";
@@ -23,7 +23,7 @@ export interface ConfluenceConfig {
 /** Environment map used for config resolution (usually `process.env`). */
 export type Env = Record<string, string | undefined>;
 
-/** Where env-loader keeps the values; used only when the process env lacks them. */
+/** Where pi-env-loader keeps the values; used only when the process env lacks them. */
 const DEFAULT_ENV_FILE = join(homedir(), ".pi", "agent", ".env");
 
 /** Read a dotenv file; return undefined when it cannot be read. */
