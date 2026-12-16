@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "pi-confluence",
+      "name": "pi-confluence-rest",
       "devDependencies": {
         "@earendil-works/pi-coding-agent": "1.10.0",
         "@types/node": "22.19.19",
