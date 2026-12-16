@@ -1,10 +1,18 @@
 # pi-confluence
 
 [![CI](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml/badge.svg)](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Bun](https://img.shields.io/badge/bun-1.4.5-black?logo=bun&logoColor=white)](https://bun.sh)
+[![Pi](https://img.shields.io/badge/pi-1.10.0-blue)](https://pi.dev)
 
 A pi extension for a self-hosted **Confluence Data Center** instance. It exposes
 typed tools for the common operations and one raw passthrough
 (`confluence_api`) that reaches every REST endpoint under `/rest/api`.
+
+## Requirements
+
+- Pi with extension support (tested with Pi 1.10.0)
+- Self-hosted Confluence Data Center with REST API access and a Personal Access Token
 
 ## Install
 
@@ -114,14 +122,21 @@ No REST support on the target platform, so these are out of scope:
 ## Develop
 
 ```bash
-bun install
+bun install --frozen-lockfile
 bun run check      # bun test + node tests/typecheck.mjs
 bun run coverage   # bun test --coverage
 ```
 
-CI runs the same checks on GitHub Actions with Bun 1.4.5. See
+CI runs the same checks on GitHub Actions with Bun `1.4.5` (`.bun-version`). See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module map and security model.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the Gitflow workflow, checks and
+commit conventions. By participating you agree to the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately per
+[SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Security reports: see [SECURITY.md](SECURITY.md).
+MIT — see [LICENSE](LICENSE).
