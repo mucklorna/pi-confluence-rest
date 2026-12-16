@@ -1,6 +1,6 @@
 {
   "name": "pi-confluence",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "pi extension for self-hosted Confluence Data Center: typed tools for search, pages, comments, labels, versions, watchers, and attachments, plus confluence_api for full REST coverage.",
   "type": "module",
   "packageManager": "bun@1.4.5",
