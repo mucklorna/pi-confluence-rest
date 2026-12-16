@@ -39,13 +39,6 @@ export function nextVersion(current: number): number {
   return current + 1;
 }
 
-/** Turn a link from a response (`_links.webui`, `_links.download`) into a full URL. */
-export function absoluteUrl(base: string, link: string): string {
-  if (/^https?:\/\//i.test(link)) return link;
-  const trimmedBase = base.replace(/\/+$/, "");
-  return `${trimmedBase}${link.startsWith("/") ? link : `/${link}`}`;
-}
-
 function encodePathSegment(segment: string): string {
   if (segment === "" || segment === "." || segment === "..") {
     throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);

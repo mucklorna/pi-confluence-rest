@@ -44,7 +44,10 @@ describe("attachments", () => {
       files: { "/tmp/a.txt": new Uint8Array([1]), "/tmp/b.txt": new Uint8Array([2]) },
     });
     await runTool(deps, "confluence_upload_attachment", { pageId: "1", filePaths: ["/tmp/a.txt", "/tmp/b.txt"] });
-    expect(confirmed).toEqual(["upload a.txt", "upload b.txt"]);
+    expect(confirmed).toEqual([
+      "Upload /tmp/a.txt as a.txt to page 1",
+      "Upload /tmp/b.txt as b.txt to page 1",
+    ]);
     expect(calls.filter((c) => c.upload)).toHaveLength(2);
   });
 
