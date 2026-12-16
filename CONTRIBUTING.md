@@ -12,10 +12,16 @@ starting a large change, and keep pull requests focused.
 - `feature/<short-name>` — branch from `develop`, merge back into `develop` via
   pull request.
 - `release/<version>` — branch from `develop` for release preparation. Update
-  `package.json` and `CHANGELOG.md`, run checks, merge with `--no-ff` into
-  `main`, tag `v<version>`, then merge `main` back into `develop`.
-- `hotfix/<short-name>` — branch from `main`, merge with `--no-ff` into `main`
-  (patch release) and back into `develop`.
+  `package.json` and `CHANGELOG.md`, run checks, open a PR into `main`, tag
+  `v<version>` after the merge, then open a back-merge PR from `main` into
+  `develop`.
+- `hotfix/<short-name>` — branch from `main`, open a PR into `main` (patch
+  release), then open a back-merge PR into `develop`.
+
+`main` and `develop` are protected: direct pushes are rejected even for the
+owner, the required `check` status must pass, branches must be up to date
+before merge, and force-push/deletion are disabled. Push tags only after the
+release merge lands on `main`.
 
 Keep branches short-lived. Never rewrite shared history or force-push `main`
 and `develop`.
@@ -28,15 +34,24 @@ git switch -c release/X.Y.Z
 
 # bump package.json version and CHANGELOG.md, run checks
 
+git push -u origin release/X.Y.Z
+gh pr create --base main --head release/X.Y.Z --fill
+# wait for the required check, then merge the PR with a merge commit
+gh pr merge --merge --delete-branch
+
 git switch main
-git merge --no-ff release/X.Y.Z -m "chore(release): merge release/X.Y.Z"
+git pull --ff-only origin main
 git tag -a vX.Y.Z -m "Release X.Y.Z"
+git push origin vX.Y.Z
 
+# back-merge main into develop through a pull request
 git switch develop
-git merge --no-ff main -m "chore(release): back-merge X.Y.Z into develop"
-git branch -d release/X.Y.Z
-
-git push origin main develop vX.Y.Z
+git pull --ff-only origin develop
+git switch -c chore/back-merge-X.Y.Z
+git merge --no-ff origin/main -m "chore(release): back-merge X.Y.Z into develop"
+git push -u origin chore/back-merge-X.Y.Z
+gh pr create --base develop --head chore/back-merge-X.Y.Z --fill
+gh pr merge --merge --delete-branch
 ```
 
 Pushing a `v*` tag triggers `.github/workflows/release.yml`, which verifies the
