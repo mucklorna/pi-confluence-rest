@@ -1,41 +1,57 @@
 # pi-confluence
 
 [![CI](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml/badge.svg)](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/mucklorna/pi-confluence-rest?label=release)](https://github.com/mucklorna/pi-confluence-rest/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Bun](https://img.shields.io/badge/bun-1.4.5-black?logo=bun&logoColor=white)](https://bun.sh)
 [![Pi](https://img.shields.io/badge/pi-1.10.0-blue)](https://pi.dev)
 
-A pi extension for a self-hosted **Confluence Data Center** instance. It exposes
-typed tools for the common operations and one raw passthrough
-(`confluence_api`) that reaches every REST endpoint under `/rest/api`.
+A pi extension for a self-hosted **Confluence Data Center** instance: 21 typed
+tools for search, pages, comments, labels, versions, watchers and attachments,
+plus `confluence_api` for every endpoint under `/rest/api`.
+
+- **Safe by default** — confirmation prompts for writes and downloads,
+  `CONFLUENCE_READONLY=1`, and the token is sent only to your instance origin.
+- **Complete** — typed tools for common operations, raw API passthrough for the rest.
+- **Tested** — 95 tests with 100% line coverage of extension sources.
+
+## Quick start
+
+1. Set `CONFLUENCE_URL` and `CONFLUENCE_TOKEN` (and optionally
+   `CONFLUENCE_READONLY=1`). The recommended way to load them per session from
+   `~/.pi/agent/.env` is [`pi-env-loader`](https://github.com/mucklorna/pi-env-loader)
+   ([npm](https://www.npmjs.com/package/pi-env-loader)):
+
+   ```bash
+   pi install npm:pi-env-loader
+   ```
+
+2. Install the extension:
+
+   ```bash
+   pi install git:github.com/mucklorna/pi-confluence-rest
+   ```
+
+   Or load once without installing:
+
+   ```bash
+   pi -e ./extensions/confluence/index.ts
+   ```
+
+3. Verify access with `confluence_api`:
+
+   ```json
+   { "method": "GET", "path": "/user/current" }
+   ```
 
 ## Requirements
 
 - Pi with extension support (tested with Pi 1.10.0)
 - Self-hosted Confluence Data Center with REST API access and a Personal Access Token
 
-## Install
-
-```bash
-pi install git:github.com/mucklorna/pi-confluence-rest
-```
-
-Or load once, without installing:
-
-```bash
-pi -e ./extensions/confluence/index.ts
-```
-
 ## Configuration
 
-Set these in the environment. The recommended way to load them per session from
-`~/.pi/agent/.env` is the [`pi-env-loader`](https://github.com/mucklorna/pi-env-loader)
-extension ([npm](https://www.npmjs.com/package/pi-env-loader)):
-
-```bash
-pi install npm:pi-env-loader
-```
-
+Set these in the environment (see the quick start for `pi-env-loader`).
 The extension also falls back to reading `~/.pi/agent/.env` itself for all three
 variables, including the read-only flag:
 
