@@ -40,7 +40,23 @@ git push origin main develop vX.Y.Z
 ```
 
 Pushing a `v*` tag triggers `.github/workflows/release.yml`, which verifies the
-release and creates GitHub Release notes.
+release, publishes the package to npm via OIDC Trusted Publishing with
+provenance (`id-token: write`, no `NPM_TOKEN` secret), and creates GitHub
+Release notes.
+
+One-time npm setup for a new repository or workflow rename:
+
+```bash
+npm trust github pi-confluence-rest \
+  --repo mucklorna/pi-confluence-rest \
+  --file release.yml \
+  --allow-publish \
+  -y
+```
+
+The command asks for 2FA in the browser. Verify with
+`npm trust list pi-confluence-rest`. Once configured, never publish the same
+version twice: the workflow skips `npm publish` when the version already exists.
 
 ## Commits
 
