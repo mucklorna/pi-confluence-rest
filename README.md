@@ -39,7 +39,7 @@ plus `confluence_api` for every endpoint under `/rest/api`.
    pi install npm:pi-confluence-rest
    ```
 
-   Pin a version with `pi install npm:pi-confluence-rest@0.2.2`, or install
+   Pin a version with `pi install npm:pi-confluence-rest@<version>` (latest: `0.2.3`), or install
    directly from git with `pi install git:github.com/mucklorna/pi-confluence-rest`.
    Try it without installing:
 
