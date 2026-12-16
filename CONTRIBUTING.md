@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for improving `pi-confluence`. Please open an issue or discussion before
+Thanks for improving `pi-confluence-rest`. Please open an issue or discussion before
 starting a large change, and keep pull requests focused.
 
 ## Branching model (Gitflow)
