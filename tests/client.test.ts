@@ -1,26 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createClient, resolveConfig } from "../extensions/confluence/client.ts";
-
-describe("resolveConfig", () => {
-  test("reads base, token and read-only from the environment", () => {
-    const cfg = resolveConfig(
-      { CONFLUENCE_URL: "https://x.test", CONFLUENCE_TOKEN: "tok", CONFLUENCE_READONLY: "1" },
-      () => undefined,
-    );
-    expect(cfg).toEqual({ baseUrl: "https://x.test", token: "tok", readOnly: true });
-  });
-
-  test("falls back to a dotenv file when the environment is empty", () => {
-    const cfg = resolveConfig({}, () => "CONFLUENCE_URL=https://from-file\nCONFLUENCE_TOKEN=tok2\n");
-    expect(cfg.baseUrl).toBe("https://from-file");
-    expect(cfg.token).toBe("tok2");
-    expect(cfg.readOnly).toBe(false);
-  });
-
-  test("throws when the token is missing", () => {
-    expect(() => resolveConfig({ CONFLUENCE_URL: "https://x.test" }, () => undefined)).toThrow(/token/i);
-  });
-});
+import { createClient } from "../extensions/confluence/client.ts";
 
 describe("createClient", () => {
   const config = { baseUrl: "https://x.test", token: "tok", readOnly: false };

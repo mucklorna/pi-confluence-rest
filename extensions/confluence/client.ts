@@ -6,80 +6,10 @@
  * network. Files for upload are read by the tools and passed in as bytes.
  */
 
-import { readFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
 import { buildUrl, isWriteMethod, type QueryValue } from "./format.ts";
+import type { ConfluenceConfig } from "./config.ts";
 
-export interface ConfluenceConfig {
-  /** Instance base URL, without a trailing slash. */
-  baseUrl: string;
-  /** Personal Access Token. */
-  token: string;
-  /** When true, every write is refused before any request is made. */
-  readOnly: boolean;
-}
-
-export type Env = Record<string, string | undefined>;
-
-/** Where env-loader keeps the values; used only when the process env lacks them. */
-const DEFAULT_ENV_FILE = join(homedir(), ".pi", "agent", ".env");
-
-function readEnvFile(path: string): string | undefined {
-  try {
-    return readFileSync(path, "utf8");
-  } catch {
-    return undefined;
-  }
-}
-
-/** Minimal dotenv reader: `KEY=VALUE`, optional `export`, optional quotes. */
-function parseDotenv(content: string): Record<string, string> {
-  const values: Record<string, string> = {};
-  for (const line of content.split(/\r?\n/)) {
-    const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(line);
-    if (!match) continue;
-    let value = match[2].trim();
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
-      value = value.slice(1, -1);
-    }
-    values[match[1]] = value;
-  }
-  return values;
-}
-
-/**
- * Resolve the instance URL and token, preferring the process environment and
- * falling back to `~/.pi/agent/.env` (so the extension works even without
- * env-loader). Throws a message naming the missing key, never its value.
- */
-export function resolveConfig(
-  env: Env = process.env,
-  readDotenv: (path: string) => string | undefined = readEnvFile,
-): ConfluenceConfig {
-  let baseUrl = env.CONFLUENCE_URL?.trim();
-  let token = env.CONFLUENCE_TOKEN?.trim();
-
-  if (!baseUrl || !token) {
-    const content = readDotenv(DEFAULT_ENV_FILE);
-    if (content) {
-      const parsed = parseDotenv(content);
-      baseUrl = baseUrl || parsed.CONFLUENCE_URL;
-      token = token || parsed.CONFLUENCE_TOKEN;
-    }
-  }
-
-  if (!baseUrl) throw new Error("CONFLUENCE_URL is not set (env or ~/.pi/agent/.env)");
-  if (!token) throw new Error("CONFLUENCE_TOKEN is not set (env or ~/.pi/agent/.env)");
-  return {
-    baseUrl: baseUrl.replace(/\/+$/, ""),
-    token,
-    readOnly: env.CONFLUENCE_READONLY === "1",
-  };
-}
+export type { ConfluenceConfig } from "./config.ts";
 
 /** Error carrying the HTTP status and a short, value-free description. */
 export class ConfluenceError extends Error {

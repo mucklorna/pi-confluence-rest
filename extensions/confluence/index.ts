@@ -9,7 +9,8 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { createClient, resolveConfig, type ConfluenceClient } from "./client.ts";
+import { createClient, type ConfluenceClient } from "./client.ts";
+import { resolveConfig } from "./config.ts";
 import { createTools } from "./tools.ts";
 
 /** A client whose config is resolved on first use, not at extension load. */
