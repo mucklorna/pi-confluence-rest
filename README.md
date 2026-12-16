@@ -159,7 +159,9 @@ bun run check      # bun test + node tests/typecheck.mjs
 bun run coverage   # bun test --coverage
 ```
 
-CI runs the same checks on GitHub Actions with Bun `1.4.5` (`.bun-version`). See
+CI runs the same checks on GitHub Actions with Bun `1.4.5` (`.bun-version`).
+Pushing a `v*` tag runs the release workflow, publishes the npm package with
+provenance via Trusted Publishing and creates a GitHub Release. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module map and security model.
 
 ## Contributing
