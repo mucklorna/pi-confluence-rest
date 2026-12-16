@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   load session environment variables.
 - README now has CI/release/license/tests/coverage/tools/TypeScript/Confluence/
   Bun/Pi/security badges, a quick-start flow and a short feature summary.
+- Package keywords aligned with GitHub repository topics for discoverability.
 - Test suite grew from 18 to 95 tests with 100% line coverage on extension sources.
 
 ## [0.1.0] - 2026-12-08
