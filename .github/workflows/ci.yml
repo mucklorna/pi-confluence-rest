@@ -23,8 +23,21 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Install pi types for typecheck
+        env:
+          PI_VERSION: 1.10.0
+        run: |
+          set -euo pipefail
+          release="$HOME/.pi/agent/install/releases/$PI_VERSION"
+          mkdir -p "$release"
+          npm install --prefix "$release" --no-save --no-audit --no-fund --ignore-scripts \
+            "@earendil-works/pi-coding-agent@$PI_VERSION"
+          echo "$PI_VERSION" > "$HOME/.pi/agent/install/current-version"
       - name: Typecheck and test
         run: bun run check
       - name: Coverage

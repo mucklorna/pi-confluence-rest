@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Shrank `bun.lock` from 122 to 4 packages: `@earendil-works/pi-coding-agent` is
+  now an optional peer instead of a pinned devDependency, so Bun no longer pulls
+  the whole Pi tree (AWS SDK, Anthropic SDK and friends) into the lockfile.
+  Type checks resolve Pi types from the installed Pi release; CI and the release
+  workflow install Pi 1.10.0 into `~/.pi/agent/install/releases` before
+  `bun run check`.
+
 ## [0.2.4] - 2026-12-16
 
 ### Changed
