@@ -17,9 +17,15 @@
   "keywords": [
     "pi-package",
     "pi-extension",
+    "pi-coding-agent",
     "confluence",
+    "confluence-data-center",
+    "atlassian-confluence",
     "atlassian",
-    "wiki"
+    "wiki",
+    "typescript",
+    "bun",
+    "llm-tools"
   ],
   "files": [
     "extensions",
