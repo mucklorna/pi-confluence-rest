@@ -110,7 +110,10 @@ bun run coverage   # bun test --coverage
 
 Tests inject `fetch`, fake clients/deps and a fake Pi API; no network is used.
 Current suite: 95 tests, 100% line coverage of extension sources. CI runs the
-same commands with Bun 1.4.5 in `.github/workflows/ci.yml`.
+same commands with Bun 1.4.5 (pinned in `.bun-version`) in
+`.github/workflows/ci.yml`; pushing a `v*` tag runs
+`.github/workflows/release.yml` to verify the tag and create GitHub Release
+notes.
 
 Runtime dependencies: none beyond the Pi host-provided `typebox` and `@earendil-works/pi-coding-agent` peers.
 Development dependencies pin Pi 1.10.0, TypeBox 1.3.27, TypeScript 5.9.3 and

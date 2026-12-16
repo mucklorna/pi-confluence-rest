@@ -3,6 +3,7 @@
   "version": "0.2.0",
   "description": "pi extension for self-hosted Confluence Data Center: typed tools for search, pages, comments, labels, versions, watchers, and attachments, plus confluence_api for full REST coverage.",
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "license": "MIT",
   "author": "mucklorna",
   "homepage": "https://github.com/mucklorna/pi-confluence-rest#readme",
@@ -36,7 +37,8 @@
     "test": "bun test",
     "typecheck": "node tests/typecheck.mjs",
     "coverage": "bun test --coverage",
-    "check": "bun test && node tests/typecheck.mjs"
+    "check": "bun test && node tests/typecheck.mjs",
+    "prepack": "bun run check"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
