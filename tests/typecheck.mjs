@@ -61,7 +61,7 @@ writeFileSync(
           ...(existsSync(typebox) ? { typebox: [slash(typebox)] } : {}),
         },
       },
-      include: [slash(join(repoRoot, "extensions", "confluence", "*.ts"))],
+      include: [slash(join(repoRoot, "extensions", "confluence", "**", "*.ts"))],
     },
     null,
     2,

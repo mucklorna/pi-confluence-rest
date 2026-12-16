@@ -2,43 +2,59 @@
  * Confluence extension entry point.
  *
  * The client is created lazily so the extension loads even when Confluence is
- * not configured; the error surfaces only when a tool is called. `confirm` is
- * resolved per call from the tool context, and a missing UI means "refuse",
- * which keeps writes safe in non-interactive modes.
+ * not configured; the error surfaces only when a tool is called. Confirmation
+ * is bound to each invocation's ExtensionContext, so parallel calls cannot
+ * share mutable context, and a missing UI means "refuse", keeping writes safe
+ * in non-interactive modes.
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { readFile, writeFile } from "node:fs/promises";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { createClient, type ConfluenceClient } from "./client.ts";
 import { resolveConfig } from "./config.ts";
-import { createTools } from "./tools.ts";
+import { formatResult } from "./format.ts";
+import { createTools, type ToolCall } from "./tools/index.ts";
 
-/** A client whose config is resolved on first use, not at extension load. */
-function lazyClient(resolve: () => ConfluenceClient): ConfluenceClient {
-  let client: ConfluenceClient | undefined;
-  const get = () => (client ??= resolve());
-  return {
-    get config() {
-      return get().config;
-    },
-    json: (...args) => get().json(...args),
-    upload: (...args) => get().upload(...args),
-    download: (...args) => get().download(...args),
-  };
+/** Optional dependency overrides used by tests to avoid process env, fs and network. */
+export interface ConfluenceExtensionOverrides {
+  resolveClient?: () => ConfluenceClient;
+  readFile?: (path: string) => Promise<Uint8Array>;
+  writeFile?: (path: string, data: Uint8Array) => Promise<void>;
 }
 
-export default function (pi: ExtensionAPI): void {
-  let activeContext: ExtensionContext | undefined;
-  const client = lazyClient(() => createClient(resolveConfig()));
+/**
+ * Register all Confluence tools on a Pi ExtensionAPI. The default export calls
+ * this with no overrides; tests inject a fake client and file helpers.
+ */
+export function registerConfluenceExtension(
+  pi: ExtensionAPI,
+  overrides: ConfluenceExtensionOverrides = {},
+): void {
+  let cached: ConfluenceClient | undefined;
+  const getClient = () =>
+    (cached ??= (overrides.resolveClient ?? (() => createClient(resolveConfig())))());
+
+  const client: ConfluenceClient = {
+    get config() {
+      return getClient().config;
+    },
+    json: (...args) => getClient().json(...args),
+    upload: (...args) => getClient().upload(...args),
+    download: (...args) => getClient().download(...args),
+  };
+
+  pi.on("session_start", () => {
+    cached = undefined;
+  });
 
   const tools = createTools({
     client,
-    confirm: async (action) => {
-      if (!activeContext?.hasUI) return false; // no UI → refuse writes
-      return activeContext.ui.confirm("Confluence", `${action}?`);
-    },
-    readFile: (path) => readFileSync(path),
-    writeFile: (path, data) => writeFileSync(path, data),
+    readFile: overrides.readFile ?? (async (path) => new Uint8Array(await readFile(path))),
+    writeFile:
+      overrides.writeFile ??
+      (async (path, data) => {
+        await writeFile(path, data);
+      }),
   });
 
   for (const tool of tools) {
@@ -48,22 +64,30 @@ export default function (pi: ExtensionAPI): void {
       description: tool.description,
       parameters: tool.parameters,
       annotations: tool.annotations,
-      execute: async (_toolCallId, params, _signal, _onUpdate, ctx) => {
-        activeContext = ctx;
+      execute: async (_toolCallId, params, signal, _onUpdate, ctx) => {
+        const call: ToolCall = {
+          signal,
+          confirm: async (action) => (ctx.hasUI ? ctx.ui.confirm("Confluence", `${action}?`) : false),
+        };
         try {
-          const result = await tool.run(params);
+          const result = await tool.run(params, call);
           return {
-            content: [{ type: "text", text: typeof result === "string" ? result : JSON.stringify(result, null, 2) }],
+            content: [{ type: "text", text: formatResult(result) }],
             details: { result },
           };
         } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
           return {
-            content: [{ type: "text", text: error instanceof Error ? error.message : String(error) }],
-            details: {},
+            content: [{ type: "text", text: message }],
+            details: { error: message },
             isError: true,
           };
         }
       },
     });
   }
+}
+
+export default function (pi: ExtensionAPI): void {
+  registerConfluenceExtension(pi);
 }
