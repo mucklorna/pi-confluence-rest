@@ -3,8 +3,14 @@
 [![CI](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml/badge.svg)](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/mucklorna/pi-confluence-rest?label=release)](https://github.com/mucklorna/pi-confluence-rest/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-95%20passing-brightgreen)](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-100%25%20lines-brightgreen)](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml)
+[![Tools](https://img.shields.io/badge/tools-21-blue)](#tools)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Confluence Data Center](https://img.shields.io/badge/Confluence-Data%20Center-0052CC?logo=confluence&logoColor=white)](https://www.atlassian.com/software/confluence/download)
 [![Bun](https://img.shields.io/badge/bun-1.4.5-black?logo=bun&logoColor=white)](https://bun.sh)
 [![Pi](https://img.shields.io/badge/pi-1.10.0-blue)](https://pi.dev)
+[![Security Policy](https://img.shields.io/badge/security-policy-blue)](SECURITY.md)
 
 A pi extension for a self-hosted **Confluence Data Center** instance: 21 typed
 tools for search, pages, comments, labels, versions, watchers and attachments,
