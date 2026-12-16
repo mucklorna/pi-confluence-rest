@@ -90,7 +90,7 @@ describe("extension adapter", () => {
       }));
     expect(ok.isError).toBeUndefined();
     expect(seen[0]?.[0]).toBe("Confluence");
-    expect(seen[0]?.[1]).toMatch(/create page\?$/);
+    expect(seen[0]?.[1]).toBe('Create page "T" in space DOC?');
   });
 
   test("re-resolves the client after session_start", async () => {
