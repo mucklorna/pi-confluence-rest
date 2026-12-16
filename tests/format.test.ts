@@ -104,6 +104,13 @@ describe("resolveDownloadUrl", () => {
     ];
     for (const link of bad) expect(() => resolveDownloadUrl(base, link)).toThrow();
   });
+
+  test("rejects malformed bases and malformed absolute links", () => {
+    expect(() => resolveDownloadUrl("not a url", "/x")).toThrow(/base URL/i);
+    expect(() => resolveDownloadUrl("ftp://x.test", "/x")).toThrow(/http/i);
+    expect(() => resolveDownloadUrl(base, "http://[invalid")).toThrow(/valid URL/i);
+    expect(() => resolveDownloadUrl(base, "/download\\a")).toThrow(/backslash/i);
+  });
 });
 
 describe("normalizeMethod", () => {
@@ -130,5 +137,6 @@ describe("formatResult", () => {
     expect(formatResult("text")).toBe("text");
     expect(formatResult({ ok: true })).toBe(JSON.stringify({ ok: true }, null, 2));
     expect(formatResult(42)).toBe("42");
+    expect(formatResult(() => {})).toContain("=>");
   });
 });

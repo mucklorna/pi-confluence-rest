@@ -141,4 +141,58 @@ describe("createClient", () => {
     const client = createClient({ ...config, baseUrl: "ftp://x.test" }, { fetch: async () => new Response("{}") });
     await expect(client.json("GET", "/rest/api/content")).rejects.toThrow(/http/i);
   });
+
+  test("rejects malformed base URLs before fetching", async () => {
+    let called = false;
+    const client = createClient(
+      { ...config, baseUrl: "not a url" },
+      {
+        fetch: async () => {
+          called = true;
+          return new Response("{}");
+        },
+      },
+    );
+    await expect(client.json("GET", "/rest/api/content")).rejects.toThrow(/valid http/i);
+    expect(called).toBe(false);
+  });
+
+  test("maps 403 to an access hint", async () => {
+    const client = createClient(config, { fetch: async () => new Response("denied", { status: 403 }) });
+    await expect(client.json("GET", "/rest/api/content")).rejects.toThrow(/no access/i);
+  });
+
+  test("maps other HTTP errors without a hint", async () => {
+    const client = createClient(config, { fetch: async () => new Response("boom", { status: 500 }) });
+    await expect(client.json("GET", "/rest/api/content")).rejects.toThrow(/HTTP 500: boom/);
+  });
+
+  test("json rejects a path that escapes the base path after URL normalization", async () => {
+    let called = false;
+    const client = createClient(
+      { ...config, baseUrl: "https://x.test/confluence" },
+      {
+        fetch: async () => {
+          called = true;
+          return new Response("{}");
+        },
+      },
+    );
+    await expect(client.json("GET", "/rest/api/../../../admin")).rejects.toThrow(/base path/i);
+    expect(called).toBe(false);
+  });
+
+  test("upload returns undefined for an empty body", async () => {
+    const client = createClient(config, { fetch: async () => new Response(null, { status: 200 }) });
+    await expect(
+      client.upload("/rest/api/content/1/child/attachment", [{ filename: "a.txt", data: new Uint8Array([1]) }]),
+    ).resolves.toBeUndefined();
+  });
+
+  test("upload maps invalid JSON", async () => {
+    const client = createClient(config, { fetch: async () => new Response("oops", { status: 200 }) });
+    await expect(
+      client.upload("/rest/api/content/1/child/attachment", [{ filename: "a.txt", data: new Uint8Array([1]) }]),
+    ).rejects.toThrow(/invalid JSON/i);
+  });
 });

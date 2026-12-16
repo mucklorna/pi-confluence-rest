@@ -1,10 +1,27 @@
 import { describe, expect, test } from "bun:test";
-import { parseDotenv, resolveConfig } from "../extensions/confluence/config.ts";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parseDotenv, readEnvFile, resolveConfig } from "../extensions/confluence/config.ts";
 
 describe("parseDotenv", () => {
   test("parses export, quotes and BOM", () => {
     const content = '\uFEFFexport CONFLUENCE_URL="https://x.test"\nTOKEN=\'abc\'\n# comment\nBAD LINE\n';
     expect(parseDotenv(content)).toEqual({ CONFLUENCE_URL: "https://x.test", TOKEN: "abc" });
+  });
+});
+
+describe("readEnvFile", () => {
+  test("reads a file and returns undefined when it is missing", () => {
+    const dir = mkdtempSync(join(tmpdir(), "pi-confluence-config-"));
+    try {
+      const file = join(dir, ".env");
+      writeFileSync(file, "CONFLUENCE_URL=https://x.test\n", "utf8");
+      expect(readEnvFile(file)).toBe("CONFLUENCE_URL=https://x.test\n");
+      expect(readEnvFile(join(dir, "missing.env"))).toBeUndefined();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -47,7 +64,13 @@ describe("resolveConfig", () => {
   });
 
   test("rejects invalid base URLs and never prints the token", () => {
-    const urls = ["ftp://x.test", "https://x.test/?a=1", "https://x.test/#h", "https://u:p@x.test"];
+    const urls = [
+      "not a url",
+      "ftp://x.test",
+      "https://x.test/?a=1",
+      "https://x.test/#h",
+      "https://u:p@x.test",
+    ];
     for (const url of urls) {
       let message = "";
       try {

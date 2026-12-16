@@ -73,15 +73,7 @@ function assertWithinBase(base: string, target: string, requireRest = false): vo
   if (baseUrl.protocol !== "http:" && baseUrl.protocol !== "https:") {
     throw new Error("CONFLUENCE_URL must use http or https.");
   }
-  let targetUrl: URL;
-  try {
-    targetUrl = new URL(target);
-  } catch {
-    throw new Error("Request URL is invalid.");
-  }
-  if (targetUrl.origin !== baseUrl.origin) {
-    throw new Error("Request URL must stay on the Confluence origin.");
-  }
+  const targetUrl = new URL(target);
   const basePath = baseUrl.pathname.replace(/\/+$/, "");
   if (basePath && basePath !== "/" && !(targetUrl.pathname === basePath || targetUrl.pathname.startsWith(`${basePath}/`))) {
     throw new Error("Request URL must stay under the Confluence base path.");

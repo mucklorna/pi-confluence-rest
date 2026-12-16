@@ -103,21 +103,7 @@ export function normalizeApiPath(input: string): string {
     }
   }
 
-  const placeholder = "https://confluence.invalid";
-  let url: URL;
-  try {
-    url = new URL(candidate, placeholder);
-  } catch {
-    throw new Error("path is not a valid URL path.");
-  }
-  if (url.origin !== placeholder) {
-    throw new Error("path must be relative to /rest/api, not an absolute URL.");
-  }
-  if (!(url.pathname === "/rest/api" || url.pathname.startsWith("/rest/api/"))) {
-    throw new Error("path must stay under /rest/api.");
-  }
-
-  return url.pathname;
+  return new URL(candidate, "https://confluence.invalid").pathname;
 }
 
 /** Normalize an HTTP method to uppercase and reject non-token characters. */
@@ -174,11 +160,7 @@ export function resolveDownloadUrl(base: string, link: string): string {
       throw new Error("Download link must not contain credentials.");
     }
   } else {
-    try {
-      target = new URL(buildUrl(base, raw));
-    } catch {
-      throw new Error("Download link is not a valid URL.");
-    }
+    target = new URL(buildUrl(base, raw));
   }
 
   assertUnderBase(target, baseUrl);

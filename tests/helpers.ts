@@ -7,8 +7,6 @@ export interface MakeDepsOptions {
   confirm?: (action: string) => boolean | Promise<boolean>;
   json?: JsonFn;
   files?: Record<string, Uint8Array>;
-  onConfirm?: (action: string) => void;
-  onRead?: (path: string) => void;
 }
 
 interface TestState {
@@ -45,7 +43,6 @@ export function makeDeps(opts: MakeDepsOptions = {}) {
     readFile: async (path) => {
       reads.push(path);
       order.push(`read:${path}`);
-      opts.onRead?.(path);
       return opts.files?.[path] ?? new Uint8Array([9]);
     },
     writeFile: async (path, data) => {
@@ -58,7 +55,6 @@ export function makeDeps(opts: MakeDepsOptions = {}) {
   const confirm = async (action: string) => {
     confirmed.push(action);
     order.push(`confirm:${action}`);
-    opts.onConfirm?.(action);
     return opts.confirm ? await opts.confirm(action) : true;
   };
   states.set(deps, { confirm });

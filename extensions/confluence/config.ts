@@ -26,7 +26,8 @@ export type Env = Record<string, string | undefined>;
 /** Where env-loader keeps the values; used only when the process env lacks them. */
 const DEFAULT_ENV_FILE = join(homedir(), ".pi", "agent", ".env");
 
-function readEnvFile(path: string): string | undefined {
+/** Read a dotenv file; return undefined when it cannot be read. */
+export function readEnvFile(path: string): string | undefined {
   try {
     return readFileSync(path, "utf8");
   } catch {
