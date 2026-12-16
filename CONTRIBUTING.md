@@ -96,7 +96,9 @@ bun run check      # bun test + node tests/typecheck.mjs
 bun run coverage   # bun test --coverage
 ```
 
-All checks must pass before a pull request is merged. Add tests for behavior
+All checks must pass before a pull request is merged. `typecheck.mjs` resolves Pi
+types from a locally installed Pi (`~/.pi/agent`); CI installs Pi `1.10.0` itself.
+Add tests for behavior
 changes; never include real tokens, private instance URLs or page content in
 tests, logs or issues.
 

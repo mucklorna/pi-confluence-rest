@@ -116,5 +116,9 @@ same commands with Bun 1.4.5 (pinned in `.bun-version`) in
 notes.
 
 Runtime dependencies: none beyond the Pi host-provided `typebox` and `@earendil-works/pi-coding-agent` peers.
-Development dependencies pin Pi 1.10.0, TypeBox 1.3.27, TypeScript 5.9.3 and
-Node types for reproducible typechecks.
+`@earendil-works/pi-coding-agent` is marked `optional` in `peerDependenciesMeta` so
+Bun does not pull the whole Pi tree into `bun.lock`; `typecheck.mjs` resolves Pi
+types from the installed Pi release instead, and CI installs Pi 1.10.0 into the
+standard release layout before `bun run check`.
+Development dependencies pin TypeBox 1.3.27, TypeScript 5.9.3 and Node types for
+reproducible typechecks.

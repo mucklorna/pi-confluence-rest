@@ -160,6 +160,8 @@ bun run coverage   # bun test --coverage
 ```
 
 CI runs the same checks on GitHub Actions with Bun `1.4.5` (`.bun-version`).
+`typecheck.mjs` takes Pi types from the Pi release installed locally
+(`~/.pi/agent`); CI installs Pi `1.10.0` into that layout before `bun run check`.
 Pushing a `v*` tag runs the release workflow, publishes the npm package with
 provenance via Trusted Publishing and creates a GitHub Release. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module map and security model.
