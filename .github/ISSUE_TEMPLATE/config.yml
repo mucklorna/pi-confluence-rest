@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/mucklorna/pi-confluence-rest/security/advisories/new
+    about: Report vulnerabilities privately. Do not include tokens, private URLs or page content in public issues.
+  - name: Question or usage help
+    url: https://github.com/mucklorna/pi-confluence-rest/discussions
+    about: Ask questions and share setup notes with other users.
