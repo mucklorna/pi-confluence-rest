@@ -1,6 +1,8 @@
 # Deep Refactoring of pi-confluence Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Статус:** реализовано 2026-12-16 в 0.2.0; дополнительно добавлены GitHub CI, SECURITY.md, покрытие тестами и метаданные публикации.
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Привести `pi-confluence` к безопасной модульной архитектуре: закрыть утечку токена и обходы guard/path, ввести per-call контекст и единые контракты, разбить инструменты по доменам и покрыть поведение тестами.
 
@@ -47,7 +49,7 @@
 - Produces: `ConfluenceConfig { baseUrl: string; token: string; readOnly: boolean }`, `Env`, `parseDotenv(content: string): Record<string, string>`, `resolveConfig(env?: Env, readDotenv?: (path: string) => string | undefined): ConfluenceConfig`.
 - Consumes: `node:fs`, `node:os`, `node:path` (как сейчас в `client.ts`).
 
-- [ ] **Step 1: Write failing tests in `tests/config.test.ts`**
+- [x] **Step 1: Write failing tests in `tests/config.test.ts`**
 
 ```ts
 test("reads base, token and read-only from the environment", () => {
@@ -82,21 +84,21 @@ test("throws without leaking values and rejects invalid base URLs", () => {
 });
 ```
 
-- [ ] **Step 2: Run it to verify RED**
+- [x] **Step 2: Run it to verify RED**
 
 Run: `bun test tests/config.test.ts`
 Expected: FAIL — `Cannot find module '../extensions/confluence/config.ts'`.
 
-- [ ] **Step 3: Implement `config.ts` and update imports**
+- [x] **Step 3: Implement `config.ts` and update imports**
 
 `resolveConfig`: `baseUrl = env.CONFLUENCE_URL?.trim() || parsed?.CONFLUENCE_URL`; то же для token; `readOnlyRaw = env.CONFLUENCE_READONLY?.trim() || parsed?.CONFLUENCE_READONLY`; `readOnly: readOnlyRaw?.trim() === "1"`. Валидация URL через `new URL`: только `http:`/`https:`, без `search`, `hash`, `username`, `password`; хвостовые `/` убрать; ошибки — `CONFLUENCE_URL ...` / `CONFLUENCE_TOKEN ...` без значений. Удалить дублирующий код из `client.ts`; `index.ts` и `tests/client.test.ts` обновить.
 
-- [ ] **Step 4: Run checks**
+- [x] **Step 4: Run checks**
 
 Run: `bun test && node tests/typecheck.mjs`
 Expected: PASS (все тесты + typecheck).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add extensions/confluence/config.ts extensions/confluence/client.ts extensions/confluence/index.ts tests/config.test.ts tests/client.test.ts
@@ -115,7 +117,7 @@ git commit -m "fix(config): honor CONFLUENCE_READONLY from dotenv" -m "The exten
 - Produces: `restPath(prefix, ...segments)`, `apiPath(...segments)`, `normalizeApiPath(path)`, `normalizeMethod(method)`, `resolveDownloadUrl(base, link)`, `fileNameFromPath(filePath)`, `formatResult(value)`.
 - Keeps temporarily: `absoluteUrl` (удаляется в Task 7 после перевода attachments).
 
-- [ ] **Step 1: Write failing tests in `tests/format.test.ts`**
+- [x] **Step 1: Write failing tests in `tests/format.test.ts`**
 
 ```ts
 test("restPath encodes each segment and rejects dot segments", () => {
@@ -153,21 +155,21 @@ test("normalizeMethod, fileNameFromPath and formatResult", () => {
 });
 ```
 
-- [ ] **Step 2: Run it to verify RED**
+- [x] **Step 2: Run it to verify RED**
 
 Run: `bun test tests/format.test.ts`
 Expected: FAIL — новые экспорты отсутствуют.
 
-- [ ] **Step 3: Implement helpers in `format.ts`**
+- [x] **Step 3: Implement helpers in `format.ts`**
 
 `restPath` хелпер сегмента: отклонять `""`, `.`, `..`; кодировать `encodeURIComponent`. `normalizeApiPath` отклоняет схему/`//`/`\`/`?`/`#`/control chars; префиксует `/rest/api` для относительных и `/content...`; отклоняет прочие `/rest/...`; нормализует через `new URL(candidate, "https://confluence.invalid")`; проверяет итоговый pathname под `/rest/api`; посегментно декодирует и отклоняет `.`/`..`/`/`/`\`; возвращает `url.pathname`. `resolveDownloadUrl` — по дизайну; `fileNameFromPath` отклоняет пустой путь и завершение разделителем; `formatResult` обрабатывает `undefined` и строку.
 
-- [ ] **Step 4: Run checks**
+- [x] **Step 4: Run checks**
 
 Run: `bun test && node tests/typecheck.mjs`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add extensions/confluence/format.ts tests/format.test.ts
@@ -185,7 +187,7 @@ git commit -m "feat(format): add safe path, method and download URL helpers" -m 
 **Interfaces:**
 - Produces: `RequestOptions { query?, body?, signal? }`; `ConfluenceClient.json(method, path, options?)`, `upload(path, files, fields?, options?)`, `download(url, options?)`.
 
-- [ ] **Step 1: Add failing tests in `tests/client.test.ts`**
+- [x] **Step 1: Add failing tests in `tests/client.test.ts`**
 
 ```ts
 test("returns undefined for an empty 204 body", async () => {
@@ -232,21 +234,21 @@ test("json rejects paths escaping the configured base path", async () => {
 });
 ```
 
-- [ ] **Step 2: Run it to verify RED**
+- [x] **Step 2: Run it to verify RED**
 
 Run: `bun test tests/client.test.ts`
 Expected: FAIL на новых проверках (методы, body, JSON, signal, origin).
 
-- [ ] **Step 3: Implement client changes**
+- [x] **Step 3: Implement client changes**
 
 В `json`: `normalizeMethod`; запрет `body` для GET/HEAD; `buildUrl`; проверка `assertWithinBase` (origin + pathname под базовым путём `config.baseUrl`); headers как раньше; `signal`; пустой текст → `undefined`; `JSON.parse` в try/catch → `Error("Confluence <METHOD> <path> returned invalid JSON")`. В `upload`: `Accept: application/json`, проверка URL, `signal`, тот же разбор тела. В `download`: `resolveDownloadUrl(config.baseUrl, url)`, `signal`, auth header. Удалить временную логику `absoluteUrl`-подобной проверки из client.
 
-- [ ] **Step 4: Run checks**
+- [x] **Step 4: Run checks**
 
 Run: `bun test && node tests/typecheck.mjs`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add extensions/confluence/client.ts tests/client.test.ts
@@ -276,14 +278,14 @@ git commit -m "fix(client): keep requests and downloads inside the Confluence or
 - Produces: `ToolDeps { client; readFile(path): Promise<Uint8Array>; writeFile(path, data): Promise<void> }`, `ToolCall { confirm(action): Promise<boolean>; signal?: AbortSignal }`, `ConfluenceTool { ..., run(args, call): Promise<unknown> }`; `assertWritable`, `confirmAction`, `guardedWrite`; `createTools(deps): ConfluenceTool[]`.
 - Consumes: всё из Tasks 1–3.
 
-- [ ] **Step 1: Write failing helper/tests**
+- [x] **Step 1: Write failing helper/tests**
 
 `tests/helpers.ts` создаёт fake client с `json/upload/download`, записывает `calls`/`confirmed`/`reads`/`writes`/`order`, поддерживает опции `readOnly`, `confirm`, `onConfirm`, `onRead`, `files`; `runTool(deps, name, args, call?)` берёт `confirm` из состояния `makeDeps` (переопределяется `call.confirm`) и передаёт `call.signal`. Состояние можно привязать к `deps` через `WeakMap`. Обновить `tests/tools.test.ts`: `makeDeps` больше не содержит `confirm` в `ToolDeps`; вызовы через `runTool`; существующие сценарии (cancel, read-only, absolute URL, version+1, upload, download) остаются зелёными в новом каркасе (download пока без нового подтверждения — это Task 7). Добавить тест `createTools` возвращает 21 уникальное имя.
 
 Run: `bun test tests/tools.test.ts`
 Expected: FAIL — старый `tools.ts` не принимает `call`/новые типы.
 
-- [ ] **Step 2: Create framework modules**
+- [x] **Step 2: Create framework modules**
 
 ```ts
 // tools/types.ts
@@ -308,20 +310,20 @@ export interface ConfluenceTool {
 
 `tools/policy.ts`: `assertWritable` (read-only ошибка), `confirmAction` (отказ → `Cancelled: "<action>".`), `guardedWrite` (assert → confirm → `client.json` с `call.signal`). `tools/shared.ts`: `contentPath(id, ...segments) = apiPath("content", id, ...segments)`, `storageBody`, общие `pagination`/id-схемы, `readOnly`/`destructive` аннотации.
 
-- [ ] **Step 3: Move tool definitions into domain modules**
+- [x] **Step 3: Move tool definitions into domain modules**
 
 Механически перенести определения из старого `tools.ts` в `read.ts` (8 read), `write.ts` (create/update/revert/delete + comments + labels + watch), `attachments.ts` (upload/download), `raw.ts` (`confluence_api`), сохранив текущую логику и порядок; заменить `run: (args) =>` на `run: (args, call)`; записи перевести на `guardedWrite`/`confirmAction`; `contentPath` использовать только там, где не меняется поведение (кодирование id можно включить в Task 5–8); `tools/index.ts` собирает `[...createReadTools(deps), ...createWriteTools(deps), ...createAttachmentTools(deps), ...createRawTools(deps)]`. Удалить `tools.ts`.
 
-- [ ] **Step 4: Refactor `index.ts`**
+- [x] **Step 4: Refactor `index.ts`**
 
 Убрать `activeContext`; lazy client с `let resolved` и сбросом на `pi.on("session_start", () => { resolved = undefined; })`; `readFile`/`writeFile` из `node:fs/promises`; `execute` создаёт `ToolCall` с `confirm`, замкнутым на `ctx` конкретного вызова (`ctx.hasUI ? ctx.ui.confirm("Confluence", `${action}?`) : false`), и `signal`; успех/ошибка через `formatResult` и единый `details: { result } | { error }`. Обновить `tests/typecheck.mjs`: include `extensions/confluence/**/*.ts`.
 
-- [ ] **Step 5: Run checks**
+- [x] **Step 5: Run checks**
 
 Run: `bun test && node tests/typecheck.mjs`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add extensions/confluence tests
@@ -341,7 +343,7 @@ git commit -m "refactor(tools): split tools by domain and bind context per call"
 - Consumes: `contentPath`, `apiPath`, `restPath`, `pagination`, `ToolCall.signal`.
 - Produces: исправленные read-инструменты; `confluence_get_page` возвращает объект страницы в обоих режимах.
 
-- [ ] **Step 1: Write failing tests in `tests/tools.read.test.ts`**
+- [x] **Step 1: Write failing tests in `tests/tools.read.test.ts`**
 
 ```ts
 test("get_page encodes id and passes expand/signal", async () => {
@@ -372,21 +374,21 @@ test("read endpoints use encoded content paths and explicit queries", async () =
 });
 ```
 
-- [ ] **Step 2: Run it to verify RED**
+- [x] **Step 2: Run it to verify RED**
 
 Run: `bun test tests/tools.read.test.ts`
 Expected: FAIL — `get_page` возвращает коллекцию, id не кодируется, сигнал не пробрасывается.
 
-- [ ] **Step 3: Implement read fixes**
+- [x] **Step 3: Implement read fixes**
 
 Явные query-объекты (`{ cql, limit, start, expand }`, `{ limit, start, type }` и т.д.), `contentPath`/`restPath`, `signal: call.signal`; `get_page`: trim id/spaceKey/title, id → `contentPath`, иначе оба обязательны → GET `/rest/api/content` с `{ spaceKey, title, expand }`, вернуть `results[0]` или бросить `Page not found.`. Схемы: `pagination` (`Type.Integer({ minimum: 1 })` для limit, `minimum: 0` для start), id `minLength: 1`.
 
-- [ ] **Step 4: Run checks**
+- [x] **Step 4: Run checks**
 
 Run: `bun test && node tests/typecheck.mjs`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add extensions/confluence/tools/read.ts extensions/confluence/tools/shared.ts tests/tools.read.test.ts
@@ -406,7 +408,7 @@ git commit -m "fix(read): encode content ids and return a page by title" -m "get
 - Consumes: `assertWritable`, `confirmAction`, `guardedWrite`, `contentPath`.
 - Produces: read-only fail-fast до GET; подтверждения с id/title/version; destructive-аннотации для update/revert/delete/update_comment/delete_comment/remove_label.
 
-- [ ] **Step 1: Write failing tests in `tests/tools.write.test.ts`**
+- [x] **Step 1: Write failing tests in `tests/tools.write.test.ts`**
 
 ```ts
 test("read-only blocks update_page before any request", async () => {
@@ -449,21 +451,21 @@ test("destructive annotations cover overwriting and deleting tools", () => {
 });
 ```
 
-- [ ] **Step 2: Run it to verify RED**
+- [x] **Step 2: Run it to verify RED**
 
 Run: `bun test tests/tools.write.test.ts`
 Expected: FAIL — guard после GET, пустые подтверждения, нет destructive-аннотаций.
 
-- [ ] **Step 3: Implement write fixes**
+- [x] **Step 3: Implement write fixes**
 
 `update_page`: `assertWritable` → GET current (с signal) → `confirmAction(\`Update page ${id} ("${title}") to version ${next}\`)` → PUT `contentPath(id)`. `revert_page`: `assertWritable` → Promise.all текущей/старой версии с signal → проверка `typeof old.body?.storage?.value === "string"` → confirm с версией/новым номером → PUT. `update_comment`: `assertWritable` → GET `version,container` → confirm → PUT. Простые записи — `guardedWrite` с action, включающим id/title/label; пути через `contentPath`/`apiPath`; `watch` GET/POST/DELETE с signal; схемы `version: Type.Integer({ minimum: 1 })`, labels `minItems: 1`, id `minLength: 1`; аннотации `destructive` по списку.
 
-- [ ] **Step 4: Run checks**
+- [x] **Step 4: Run checks**
 
 Run: `bun test && node tests/typecheck.mjs`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add extensions/confluence/tools/write.ts extensions/confluence/tools/policy.ts tests/tools.write.test.ts
@@ -484,7 +486,7 @@ git commit -m "fix(write): enforce read-only before reads and name the target in
 - Consumes: `fileNameFromPath`, `resolveDownloadUrl`, `contentPath`, `assertWritable`, `confirmAction`, `deps.readFile/writeFile`.
 - Produces: upload с подтверждением до чтения файла и поиском по `filename`; download с обязательным подтверждением и safe URL; удалён `absoluteUrl`.
 
-- [ ] **Step 1: Write failing tests in `tests/tools.attachments.test.ts`**
+- [x] **Step 1: Write failing tests in `tests/tools.attachments.test.ts`**
 
 ```ts
 test("upload confirms before reading each file, in order, once per file", async () => {
@@ -545,21 +547,21 @@ test("download annotation is destructive, not readOnly", () => {
 });
 ```
 
-- [ ] **Step 2: Run it to verify RED**
+- [x] **Step 2: Run it to verify RED**
 
 Run: `bun test tests/tools.attachments.test.ts`
 Expected: FAIL — нет подтверждения download, файл читается до confirm, лимит 200, нет same-origin.
 
-- [ ] **Step 3: Implement attachment fixes**
+- [x] **Step 3: Implement attachment fixes**
 
 Upload: `assertWritable(client, "upload attachment")` до цикла; для каждого файла `fileNameFromPath`, `confirmAction` с полным путём и именем, затем `readFile`, затем GET с `{ filename, expand: "version" }` и поиск по `title`, путь `/data` при наличии; `fields` с `minorEdit` и `comment` только если задан; `client.upload(..., { signal })`. Download: поиск по `attachmentId` или `pageId+filename` с `contentPath` и signal; `resolveDownloadUrl`; `confirmAction` с именем и `outPath`; `client.download(url, { signal })`; `deps.writeFile`; аннотация `destructive`; read-only не проверяется. Удалить `absoluteUrl` из `format.ts` и его тест.
 
-- [ ] **Step 4: Run checks**
+- [x] **Step 4: Run checks**
 
 Run: `bun test && node tests/typecheck.mjs`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add extensions/confluence/tools/attachments.ts extensions/confluence/format.ts tests/format.test.ts tests/tools.attachments.test.ts
@@ -578,7 +580,7 @@ git commit -m "fix(attachments): confirm downloads and stop trusting attachment 
 - Consumes: `normalizeApiPath`, `normalizeMethod`, `isWriteMethod`, `guardedWrite`.
 - Produces: `confluence_api` только под `/rest/api`, с валидным методом и без body на GET/HEAD.
 
-- [ ] **Step 1: Write failing tests in `tests/tools.raw.test.ts`**
+- [x] **Step 1: Write failing tests in `tests/tools.raw.test.ts`**
 
 ```ts
 test("normalizes relative path and method and forwards query/body/signal", async () => {
@@ -613,21 +615,21 @@ test("write API passes the write gate with method and path in confirmation", asy
 });
 ```
 
-- [ ] **Step 2: Run it to verify RED**
+- [x] **Step 2: Run it to verify RED**
 
 Run: `bun test tests/tools.raw.test.ts`
 Expected: FAIL — raw API пропускает traversal/experimental, не проверяет body/метод.
 
-- [ ] **Step 3: Implement raw fixes**
+- [x] **Step 3: Implement raw fixes**
 
 `const path = normalizeApiPath(args.path); const method = normalizeMethod(args.method);` запрет `body` для `GET`/`HEAD`; если `isWriteMethod(method)` → `guardedWrite(client, call, \`API ${method} ${path}\`, method, path, { query: args.query, body: args.body })`; иначе `client.json(method, path, { query: args.query, body: args.body, signal: call.signal })`. Схема: `method`/`path` с `minLength: 1`.
 
-- [ ] **Step 4: Run checks**
+- [x] **Step 4: Run checks**
 
 Run: `bun test && node tests/typecheck.mjs`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add extensions/confluence/tools/raw.ts tests/tools.raw.test.ts
@@ -647,26 +649,26 @@ git commit -m "fix(raw-api): constrain paths to /rest/api and validate methods" 
 **Interfaces:**
 - Produces: `bun run check`; `peerDependencies: {"typebox": "*"}`; актуальную документацию; CHANGELOG 0.2.0.
 
-- [ ] **Step 1: Update `package.json` and lockfile**
+- [x] **Step 1: Update `package.json` and lockfile**
 
 Добавить `"check": "bun test && node tests/typecheck.mjs"`, `"peerDependencies": { "typebox": "*" }`, devDependency `"typebox": "1.3.27"` (как в Pi 1.10.0), версию `0.2.0`; выполнить `bun install` для обновления `bun.lock`. Проверить, что `node tests/typecheck.mjs` использует typebox 1.3.27.
 
-- [ ] **Step 2: Update README and design docs**
+- [x] **Step 2: Update README and design docs**
 
 README: установка уже `git:github.com/mucklorna/pi-confluence-rest`; пример URL нейтральный; в Safety отразить подтверждение скачивания, семантику `CONFLUENCE_READONLY` (не блокирует download), ограничение raw API `/rest/api`, отсутствие UI → отказ; в Tools/Примечания — `get_page` возвращает одну страницу/ошибку; Develop — `bun run check`. `docs/design.md`: новая структура `config/format/client/tools/*`, безопасность, поведение, тестирование. В `docs/plan.md` добавить в начало пометку «Исторический план реализации v0.1».
 
-- [ ] **Step 3: Add `CHANGELOG.md`**
+- [x] **Step 3: Add `CHANGELOG.md`**
 
 Keep a Changelog, `## [0.2.0] - 2026-12-16`: Security (same-origin download, raw API path, readOnly from dotenv, download confirmation), Changed (get_page single page, raw API `/rest/api` only, per-call context, async I/O, signal, typebox peer), Fixed (undefined result, path encoding, attachment lookup by filename, upload ordering), Metadata (author/repository mucklorna).
 
-- [ ] **Step 4: Final verification**
+- [x] **Step 4: Final verification**
 
 Run: `bun run check`
 Expected: all tests + typecheck PASS.
 Run: `grep -rniE '<прежние-идентификаторы>' --exclude-dir=.git --exclude-dir=node_modules .` (подставить список из исходной задачи, не сохраняя его в репозитории)
 Expected: no matches.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add package.json bun.lock README.md docs CHANGELOG.md tests/typecheck.mjs

@@ -1,7 +1,7 @@
 # pi-confluence — дизайн глубокого рефакторинга
 
 - **Дата:** 2026-12-16
-- **Статус:** предложение, ожидает утверждения перед реализацией
+- **Статус:** утверждено и реализовано 2026-12-16 (0.2.0)
 - **Источники:** `docs/reviews/2026-12-16-expert-review.md`, `docs/design.md`,
   `docs/plan.md`, код `extensions/confluence/*`, тесты `tests/*`
 - **Связанный план:** `docs/superpowers/plans/2026-12-16-deep-refactoring.md`

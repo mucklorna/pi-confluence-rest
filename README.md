@@ -1,8 +1,10 @@
 # pi-confluence
 
+[![CI](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml/badge.svg)](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml)
+
 A pi extension for a self-hosted **Confluence Data Center** instance. It exposes
 typed tools for the common operations and one raw passthrough
-(`confluence_api`) that reaches every REST endpoint.
+(`confluence_api`) that reaches every REST endpoint under `/rest/api`.
 
 ## Install
 
@@ -19,15 +21,18 @@ pi -e ./extensions/confluence/index.ts
 ## Configuration
 
 Set these in the environment (the `env-loader` extension does this per session
-from `~/.pi/agent/.env`); the extension falls back to reading that file itself:
+from `~/.pi/agent/.env`); the extension falls back to reading that file itself
+for all three variables, including the read-only flag:
 
 | Variable | Meaning |
 |---|---|
-| `CONFLUENCE_URL` | instance base, no trailing slash (e.g. `https://confluence.example.com`) |
+| `CONFLUENCE_URL` | instance base, no trailing slash (e.g. `https://confluence.example.com`; a context path such as `/confluence` is supported) |
 | `CONFLUENCE_TOKEN` | a Personal Access Token |
-| `CONFLUENCE_READONLY` | `1` disables every write |
+| `CONFLUENCE_READONLY` | `1` disables every Confluence write |
 
-Verify with `confluence_api` on `/rest/api/user/current`.
+Process environment values take precedence over `~/.pi/agent/.env`; empty
+values fall back to the file. Verify with `confluence_api` on
+`/rest/api/user/current`.
 
 ## Tools
 
@@ -36,13 +41,13 @@ Verify with `confluence_api` on `/rest/api/user/current`.
 | Tool | Purpose |
 |---|---|
 | `confluence_search` | CQL search |
-| `confluence_get_page` | page by id, or spaceKey + title (body + version) |
+| `confluence_get_page` | page by id, or spaceKey + title (returns one page with body + version; throws if not found) |
 | `confluence_list_spaces` | list spaces |
 | `confluence_list_children` | child pages |
 | `confluence_list_comments` | comments on a page |
 | `confluence_list_attachments` | attachments on a page |
 | `confluence_list_labels` | labels on a page |
-| `confluence_list_versions` | page version history |
+| `confluence_list_versions` | page version history (experimental REST API) |
 
 **Write**
 
@@ -73,11 +78,22 @@ Page bodies use Confluence **storage format** (XHTML), not Markdown.
 
 ## Safety
 
-- Every write goes through a confirmation prompt. Without a UI (print mode),
-  writes are refused.
-- `CONFLUENCE_READONLY=1` blocks all writes, including `confluence_api`.
-- `confluence_api` rejects absolute URLs; paths stay under `/rest/api`.
-- The token is never logged; error messages carry no values.
+- Every Confluence write goes through a confirmation prompt naming the target.
+  Without a UI (print mode), writes are refused.
+- Downloads write to a local path, so they also require confirmation (even in
+  read-only mode); without a UI they are refused.
+- `CONFLUENCE_READONLY=1` blocks Confluence writes, including `confluence_api`,
+  but does not block local downloads.
+- The token is sent only to the origin and base path from `CONFLUENCE_URL`.
+  Download links from Confluence are validated against the same origin and base
+  path before `fetch`.
+- `confluence_api` rejects absolute/protocol-relative URLs, query/hash in paths,
+  trailing traversal and paths outside `/rest/api`; it also rejects bodies on
+  GET/HEAD and invalid methods.
+- Content ids and labels are URL-encoded in typed tool paths.
+- Uploads and updates check read-only mode before reading files or making
+  requests; upload confirmation happens before reading each file.
+- The token is never logged; error messages carry no environment values.
 
 ## Known limitations
 
@@ -99,10 +115,12 @@ No REST support on the target platform, so these are out of scope:
 
 ```bash
 bun install
-bun test
-node tests/typecheck.mjs
+bun run check      # bun test + node tests/typecheck.mjs
+bun run coverage   # bun test --coverage
 ```
+
+CI runs the same checks on GitHub Actions with Bun 1.4.5.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE). Security reports: see [SECURITY.md](SECURITY.md).

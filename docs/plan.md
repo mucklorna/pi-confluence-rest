@@ -1,3 +1,5 @@
+> **Исторический план реализации v0.1.** Актуальная архитектура — `docs/design.md`; дизайн и план глубокого рефакторинга — `docs/superpowers/specs/2026-12-16-deep-refactoring-design.md` и `docs/superpowers/plans/2026-12-16-deep-refactoring.md`.
+
 # pi-confluence Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (no subagent tool in this harness). Steps use `- [ ]`.

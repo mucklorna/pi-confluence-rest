@@ -3,7 +3,7 @@
 //   1. a local devDependency: node_modules/@earendil-works/pi-coding-agent
 //   2. the pi agent dir: PI_CODING_AGENT_DIR or ~/.pi/agent (install/releases/<current>)
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,7 +41,8 @@ function resolvePi() {
 
 const { version, piDir, nodeModulesRoot } = resolvePi();
 const typebox = join(nodeModulesRoot, "typebox", "build", "index.d.mts");
-const configPath = join(mkdtempSync(join(tmpdir(), "pi-typecheck-")), "tsconfig.json");
+const configDir = mkdtempSync(join(tmpdir(), "pi-typecheck-"));
+const configPath = join(configDir, "tsconfig.json");
 writeFileSync(
   configPath,
   JSON.stringify(
@@ -69,5 +70,10 @@ writeFileSync(
 );
 
 console.log(`Type-checking against pi ${version}`);
-const result = spawnSync("tsc", ["-p", configPath], { stdio: "inherit", shell: true });
+const localTsc = join(repoRoot, "node_modules", "typescript", "bin", "tsc");
+const hasLocalTsc = existsSync(localTsc);
+const result = hasLocalTsc
+  ? spawnSync(process.execPath, [localTsc, "-p", configPath], { stdio: "inherit" })
+  : spawnSync("tsc", ["-p", configPath], { stdio: "inherit", shell: true });
+rmSync(configDir, { recursive: true, force: true });
 process.exit(result.status ?? 1);
