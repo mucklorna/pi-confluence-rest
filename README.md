@@ -28,9 +28,16 @@ pi -e ./extensions/confluence/index.ts
 
 ## Configuration
 
-Set these in the environment (the `env-loader` extension does this per session
-from `~/.pi/agent/.env`); the extension falls back to reading that file itself
-for all three variables, including the read-only flag:
+Set these in the environment. The recommended way to load them per session from
+`~/.pi/agent/.env` is the [`pi-env-loader`](https://github.com/mucklorna/pi-env-loader)
+extension ([npm](https://www.npmjs.com/package/pi-env-loader)):
+
+```bash
+pi install npm:pi-env-loader
+```
+
+The extension also falls back to reading `~/.pi/agent/.env` itself for all three
+variables, including the read-only flag:
 
 | Variable | Meaning |
 |---|---|
