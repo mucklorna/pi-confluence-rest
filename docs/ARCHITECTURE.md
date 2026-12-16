@@ -1,6 +1,6 @@
 # Architecture
 
-`pi-confluence` is a Pi extension for a self-hosted Confluence Data Center
+`pi-confluence-rest` is a Pi extension for a self-hosted Confluence Data Center
 instance. It exposes 21 tools: typed wrappers for common operations plus
 `confluence_api` for any REST endpoint under `/rest/api`.
 

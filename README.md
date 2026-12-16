@@ -1,7 +1,8 @@
-# pi-confluence
+# pi-confluence-rest
 
 [![CI](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml/badge.svg)](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/mucklorna/pi-confluence-rest?label=release)](https://github.com/mucklorna/pi-confluence-rest/releases)
+[![npm](https://img.shields.io/npm/v/pi-confluence-rest?logo=npm)](https://www.npmjs.com/package/pi-confluence-rest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-95%20passing-brightgreen)](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-100%25%20lines-brightgreen)](https://github.com/mucklorna/pi-confluence-rest/actions/workflows/ci.yml)
@@ -32,16 +33,18 @@ plus `confluence_api` for every endpoint under `/rest/api`.
    pi install npm:pi-env-loader
    ```
 
-2. Install the extension:
+2. Install the extension from npm:
 
    ```bash
-   pi install git:github.com/mucklorna/pi-confluence-rest
+   pi install npm:pi-confluence-rest
    ```
 
-   Or load once without installing:
+   Pin a version with `pi install npm:pi-confluence-rest@0.2.2`, or install
+   directly from git with `pi install git:github.com/mucklorna/pi-confluence-rest`.
+   Try it without installing:
 
    ```bash
-   pi -e ./extensions/confluence/index.ts
+   pi -e npm:pi-confluence-rest
    ```
 
 3. Verify access with `confluence_api`:
