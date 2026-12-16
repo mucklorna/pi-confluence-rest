@@ -53,6 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `bun run check`, `bun run coverage`, GitHub Actions CI and `SECURITY.md`.
 - Added Gitflow guidance, issue/PR templates, CODEOWNERS, Dependabot, a release
   workflow on `v*` tags, `.editorconfig` and `.bun-version`.
+- Documented [`pi-env-loader`](https://github.com/mucklorna/pi-env-loader)
+  ([npm](https://www.npmjs.com/package/pi-env-loader)) as the recommended way to
+  load session environment variables.
 - Test suite grew from 18 to 95 tests with 100% line coverage on extension sources.
 
 ## [0.1.0] - 2026-12-08
